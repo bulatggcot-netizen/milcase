@@ -12,7 +12,7 @@ function init(){const s=S();if(s.bal==null)s.bal=150;s.inv=s.inv||[];s.cs=Object
 init();
 const API=(window.GV_API_URL||'').replace(/\/$/,'');const TGW=window.Telegram&&Telegram.WebApp;const SRV=!!(API&&TGW&&TGW.initData);let STOCK={},SETT={cdDays:7};
 function applyState(st){const s=S();s.bal=st.bal;s.inv=(st.inv||[]).filter(x=>BY[x.id]);s.cs=Object.assign(s.cs||{},st.cs||{});s.pend=st.pend||{};s.done=st.done||[];G.save();window.GVBALUPD&&GVBALUPD()}
-async function api(action,body={}){let j;try{const r=await fetch(API+'/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,initData:TGW.initData})});j=await r.json()}catch(e){j={error:'Сервер недоступен, попробуйте позже'}}if(j.error){toast(j.error);throw new Error(j.error)}if(j.state)applyState(j.state);if(j.stock)STOCK=j.stock;if(j.settings)SETT=j.settings;return j}
+async function api(action,body={}){let j;const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(API+'/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,initData:TGW.initData}),signal:ac.signal});j=await r.json()}catch(e){j={error:e&&e.name==='AbortError'?'Сервер не отвечает (нет связи с сервером игры). Проверьте интернет или VPN и попробуйте ещё раз':'Сервер недоступен, попробуйте позже'}}finally{clearTimeout(tm)}if(j.error){toast(j.error);throw new Error(j.error)}if(j.state)applyState(j.state);if(j.stock)STOCK=j.stock;if(j.settings)SETT=j.settings;return j}
 const save=()=>G.save();
 /* sounds (Mixkit, из MILCASE) */
 const AU={};const snd=(n,v=.5)=>{if(S().mute)return;try{const a=(AU[n]=AU[n]||new Audio('assets/snd/'+n+'.mp3')).cloneNode();a.volume=v;a.play().catch(()=>{})}catch(e){}};
@@ -114,7 +114,7 @@ P.case.after=id=>{const c=CB[id];if(!c)return;$$('[data-n]').forEach(b=>b.onclic
 let CW=148;const RN=()=>MOB()?36:50,RA=()=>MOB()?30:42;
 function buildReel(items,w,win,n=50,at=42){const arr=[];for(let i=0;i<n;i++)arr.push(i===at?win:(Math.random()<.25?items[Math.floor(Math.random()*Math.min(4,items.length))]:pickW(items,w)));return arr}
 async function openCase(c,n){if(busy)return;const cost=c.price*n;if(S().bal<cost){toast('Недостаточно TON на балансе — продайте подарки из инвентаря');return}
- busy=true;let srvIts=null,wins;if(SRV){try{const r=await api('open',{case:c.id,n});srvIts=r.wins;wins=r.wins.map(x=>BY[x.id])}catch(e){busy=false;return}}else{setBal(-cost);const s0=S();s0.cs.opened+=n;s0.cs.spent+=cost;wins=Array.from({length:n},()=>pickW(c.items,c.w))}const s=S();
+ busy=true;let srvIts=null,wins;if(SRV){const ob=$('#openB');const obh=ob&&ob.innerHTML;if(ob){ob.disabled=true;ob.innerHTML='Открываем…'}try{const r=await api('open',{case:c.id,n});if(ob)ob.innerHTML=obh;srvIts=r.wins;wins=r.wins.map(x=>BY[x.id])}catch(e){busy=false;if(ob){ob.disabled=false;ob.innerHTML=obh}return}}else{setBal(-cost);const s0=S();s0.cs.opened+=n;s0.cs.spent+=cost;wins=Array.from({length:n},()=>pickW(c.items,c.w))}const s=S();
  const box=$('#reels');
  CW=MOB()?126:148;const AT=RA();box.innerHTML=wins.map((g,i)=>`<div class="reel"><div class="mark"></div><div class="rtrack" id="rt${i}">${buildReel(c.items,c.w,g,RN(),AT).map(x=>ri(x,c.price)).join('')}</div></div>`).join('');
  box.scrollIntoView({behavior:'smooth',block:'center'});snd('open',.5);$('#openB').disabled=true;
