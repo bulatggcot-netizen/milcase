@@ -29,18 +29,42 @@ const enc = new TextEncoder();
 async function hmac(key, msg) { const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? enc.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(msg))); }
 const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 async function sha(s) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))); }
-async function verifyInit(initData, token) {
-  if (!initData || !token) return null;
-  const p = new URLSearchParams(initData); const hash = p.get('hash'); if (!hash) return null; p.delete('hash');
-  const dcs = [...p.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => k + '=' + v).join('\n');
-  const secret = await hmac('WebAppData', token); const calc = hex(await hmac(secret, dcs));
-  if (calc !== hash) return null;
-  const age = Date.now() / 1000 - Number(p.get('auth_date') || 0); if (age > 7 * 86400) return null;
-  try { return JSON.parse(p.get('user')); } catch (e) { return null; }
+const TG_PUB = 'e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d';
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const b64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+function parsePairs(initData, plusAsSpace) {
+  return initData.split('&').filter(Boolean).map(kv => { const i = kv.indexOf('='); const k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? '' : kv.slice(i + 1); const d = x => decodeURIComponent(plusAsSpace ? x.replace(/\+/g, ' ') : x); return [d(k), d(v)]; });
+}
+// returns {user} or {reason}
+async function verifyInit(initData, tokenRaw, botIdRaw) {
+  if (!initData) return { reason: 'no_init_data' };
+  const token = String(tokenRaw || '').trim();
+  const botId = String(botIdRaw || token.split(':')[0] || '').trim();
+  let reason = 'bad_hash';
+  for (const plus of [true, false]) {
+    let pairs; try { pairs = parsePairs(initData, plus); } catch (e) { reason = 'bad_encoding'; continue; }
+    const f = Object.fromEntries(pairs); const hash = f.hash; const age = Date.now() / 1000 - Number(f.auth_date || 0);
+    if (age > 7 * 86400) return { reason: 'expired' };
+    let ok = false;
+    if (hash && token) {
+      const dcs = pairs.filter(([k]) => k !== 'hash').sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, v]) => k + '=' + v).join('\n');
+      const secret = await hmac('WebAppData', token); ok = hex(await hmac(secret, dcs)) === hash;
+    }
+    if (!ok && f.signature && botId) {
+      try {
+        const dcs = botId + ':WebAppData\n' + pairs.filter(([k]) => k !== 'hash' && k !== 'signature').sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, v]) => k + '=' + v).join('\n');
+        const key = await crypto.subtle.importKey('raw', unhex(TG_PUB), { name: 'Ed25519' }, false, ['verify']);
+        ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, b64u(f.signature), enc.encode(dcs));
+        if (!ok) reason = 'bad_signature';
+      } catch (e) { reason = 'sig_error'; }
+    }
+    if (ok) { try { return { user: JSON.parse(f.user) }; } catch (e) { return { reason: 'no_user' }; } }
+  }
+  return { reason };
 }
 const cors = env => ({ 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' });
 const J = (env, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(env) } });
-async function tg(env, method, body) { const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json().catch(() => ({})); }
+async function tg(env, method, body) { const r = await fetch(`https://api.telegram.org/bot${String(env.BOT_TOKEN || '').trim()}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json().catch(() => ({})); }
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const gname = id => `${ITEMS[id].cn} #${ITEMS[id].num}`;
 const fmt = v => (Math.round(v * 10) / 10).toLocaleString('ru-RU');
@@ -58,19 +82,19 @@ export default {
       if (url.pathname === '/') return new Response('MILCASE Gifts server: ok');
       if (url.pathname === '/setup') {
         if (!env.ADMIN_CODE || url.searchParams.get('code') !== env.ADMIN_CODE) return new Response('forbidden', { status: 403 });
-        const secret = (await sha('wh' + env.BOT_TOKEN)).slice(0, 48);
+        const secret = (await sha('wh' + String(env.BOT_TOKEN || '').trim())).slice(0, 48);
         const r = await tg(env, 'setWebhook', { url: url.origin + '/tg', secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
         return new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } });
       }
       if (url.pathname === '/tg' && req.method === 'POST') {
-        const secret = (await sha('wh' + env.BOT_TOKEN)).slice(0, 48);
+        const secret = (await sha('wh' + String(env.BOT_TOKEN || '').trim())).slice(0, 48);
         if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== secret) return new Response('forbidden', { status: 403 });
         await bot(env, await req.json()); return new Response('ok');
       }
       if (url.pathname.startsWith('/api/') && req.method === 'POST') {
         const body = await req.json().catch(() => ({}));
-        const user = await verifyInit(body.initData, env.BOT_TOKEN);
-        if (!user) return J(env, { error: 'Откройте игру через Telegram-бота' }, 401);
+        const vr = await verifyInit(body.initData, env.BOT_TOKEN, env.BOT_ID); const user = vr.user;
+        if (!user) return J(env, { error: 'Не удалось проверить вход через Telegram (код: ' + vr.reason + '). Откройте игру кнопкой «Играть» в @milcase_gifts_bot' }, 401);
         const action = url.pathname.slice(5);
         const admin = adminStub(env); const settings = await call(admin, 'settings');
         const u = userStub(env, user.id);

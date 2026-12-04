@@ -6,6 +6,7 @@ workers_dev = true
 [vars]
 SITE_URL = "https://bulatggcot-netizen.github.io/milcase/gifts/"
 ALLOWED_ORIGIN = "https://bulatggcot-netizen.github.io"
+BOT_ID = "9099831195"
 
 [[durable_objects.bindings]]
 name = "USER"
