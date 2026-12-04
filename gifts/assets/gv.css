@@ -637,3 +637,10 @@ html.tg .nav{padding:10px 12px}html.tg .pbtn{display:none}
 .up-slots{grid-template-columns:repeat(6,1fr)}.wheel-w{width:220px;height:220px}.up-inv{grid-template-columns:repeat(3,1fr);max-height:340px}
 .arena{grid-template-columns:repeat(2,1fr)}.vreel{height:200px}.vi{width:90px;height:124px}.vi img{width:76px;height:76px}
 .win-it{width:100%}.win-g.multi .win-it{width:46%}.mbox{padding:20px 14px}.inv-g{grid-template-columns:repeat(2,1fr)}.bt-cases{grid-template-columns:repeat(2,1fr)}}
+
+/* phone / Telegram performance */
+@media (max-width:760px){.blob,.noise,#bgfx{display:none!important}.glass,.nav,.modal,.tip,.toast,.fl .cap,.gcard .num,.gcard .anim-b,.gcard .fav,.badge,.btn-g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.modal{background:rgba(3,4,8,.94)}.mbox{animation:fade .25s both}.win-it{animation:none}.cv-rays,.hero::before,.hero-grid,.det-vis .rays{animation:none!important}
+.ri{width:118px}.reel{height:176px;mask-image:none}.reel.done .rtrack{justify-content:center}.ri.won{animation:none;transform:scale(1.04)}}
+html.tg .blob,html.tg .noise,html.tg #bgfx{display:none!important}
+html.tg .glass,html.tg .nav,html.tg .modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

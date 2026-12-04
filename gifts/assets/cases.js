@@ -7,7 +7,7 @@ const fmt=v=>v>=100?Math.round(v).toLocaleString('ru-RU'):(Math.round(v*10)/10).
 const TONI='<svg class="tonic" viewBox="0 0 24 24"><path d="M12 2 3 7.5 12 22l9-14.5z" fill="currentColor" opacity=".25"/><path d="M12 2 3 7.5 12 22l9-14.5zM12 2v20M3 7.5h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const ton=v=>`<span class="ton">${TONI}${fmt(v)}</span>`;
 window.GVPRICE=g=>price(g)!=null?ton(price(g)):'<span class="ton off">нет на Fragment</span>';
-const S=()=>G.S;const VOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',MUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/></svg>';
+const S=()=>G.S;const MOB=()=>innerWidth<760||document.documentElement.classList.contains('tg');const VOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',MUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/></svg>';
 function init(){const s=S();if(s.bal==null)s.bal=150;s.inv=s.inv||[];s.cs=Object.assign({opened:0,spent:0,won:0,best:null,uw:0,ul:0,bw:0,bl:0,con:0,sold:0},s.cs||{});s.bonusAt=s.bonusAt||0;s.mute=!!s.mute;s.fast=!!s.fast;s.inv=s.inv.filter(x=>BY[x.id])}
 init();
 const save=()=>G.save();
@@ -49,7 +49,7 @@ function caseCard(c,i){return `<a class="case reveal" href="#/case/${c.id}" styl
 /* ---------- feed (demo) ---------- */
 const BOTS=['Алекс','Mira','ton_whale','Кирилл','Neo','pepe_fan','Даша','Viktor','Lucky7','Саня','CryptoCat','Мила'];
 const FEED=[];
-function feedItem(f){return `<a class="fd ${rcls(price(f.g),f.p)}" href="#/gift/${f.g.id}" title="${esc(gname(f.g))} · ${f.who}"><img src="${f.g.img}" alt=""><div><b>${esc(f.g.cn)}</b><span>${f.you?'<em>Вы</em>':esc(f.who)+' · бот'} · ${fmt(price(f.g))}</span></div></a>`}
+function feedItem(f){return `<a class="fd ${rcls(price(f.g),f.p)}" href="#/gift/${f.g.id}" title="${esc(gname(f.g))} · ${f.who}"><img src="${f.g.th||f.g.img}" alt=""><div><b>${esc(f.g.cn)}</b><span>${f.you?'<em>Вы</em>':esc(f.who)+' · бот'} · ${fmt(price(f.g))}</span></div></a>`}
 function pushFeed(f){FEED.unshift(f);FEED.length=Math.min(FEED.length,30);const tr=$('#feedTr');if(!tr)return;tr.insertAdjacentHTML('afterbegin',feedItem(f));const n=tr.firstElementChild;n.classList.add('in');while(tr.children.length>30)tr.lastElementChild.remove()}
 function renderFeed(){const t=$('#ticker');if(!t)return;t.classList.add('feedbar');t.innerHTML=`<div class="fd-lab"><i></i>LIVE<small>демо-лента</small></div><div class="fd-tr" id="feedTr">${FEED.map(feedItem).join('')}</div>`}
 function botDrop(){const c=CASES[Math.floor(Math.random()*CASES.length)];pushFeed({g:pickW(c.items,c.w),p:c.price,who:BOTS[Math.floor(Math.random()*BOTS.length)]})}
@@ -61,8 +61,8 @@ const invVal=u=>{const it=S().inv.find(x=>x.u===u);return it?price(BY[it.id]):0}
 const rmInv=us=>{S().inv=S().inv.filter(x=>!us.includes(x.u))};
 function sell(us){const v=us.reduce((s,u)=>s+invVal(u),0);rmInv(us);S().cs.sold+=v;setBal(v);G.updNav&&G.updNav();snd('sell');return v}
 const sndWin=cls=>(hap(cls==='r1'||cls==='r2'?'tap':'win'),snd({r5:'jack',r4:'w4',r3:'w3',r2:'w1',r1:'w0'}[cls]||'w0',.6));
-function ri(g,p,extra=''){return `<div class="ri ${rcls(price(g),p)}" ${extra}><div class="ri-im"><img src="${g.img}" alt="" loading="lazy"></div><b>${esc(g.cn)}</b><span>${ton(price(g))}</span></div>`}
-async function playAnim(box,g){if(!g.anim||!box)return;try{if(!window.lottie)await G.loadScript('assets/lottie.min.js');const data=await G.animData(g.id);const d=document.createElement('div');d.className='lot';box.appendChild(d);lottie.loadAnimation({container:d,renderer:'svg',loop:true,autoplay:true,animationData:data})}catch(e){}}
+function ri(g,p,extra=''){return `<div class="ri ${rcls(price(g),p)}" ${extra}><div class="ri-im"><img src="${g.th||g.img}" alt="" loading="lazy"></div><b>${esc(g.cn)}</b><span>${ton(price(g))}</span></div>`}
+async function playAnim(box,g){if(!g.anim||!box||MOB())return;try{if(!window.lottie)await G.loadScript('assets/lottie.min.js');const data=await G.animData(g.id);const d=document.createElement('div');d.className='lot';box.appendChild(d);lottie.loadAnimation({container:d,renderer:'svg',loop:true,autoplay:true,animationData:data})}catch(e){}}
 function winModal(items,p,title){const tot=items.reduce((s,it)=>s+price(BY[it.id]),0);const best=items.map(it=>BY[it.id]).sort((a,b)=>price(b)-price(a))[0];
  const m=modal(`<div class="win-h"><span class="eyebrow">${title||'Ваш дроп'}</span><h3>${items.length>1?`${items.length} ${plural(items.length,'подарок','подарка','подарков')} на ${fmt(tot)} TON`:esc(gname(best))}</h3></div>
  <div class="win-g ${items.length>1?'multi':''}">${items.map(it=>{const g=BY[it.id];return `<div class="win-it ${rcls(price(g),p)}" data-u="${it.u}"><div class="win-im" ${g===best?'id="winAnim"':''}><img src="${g.img}" alt=""></div><b>${esc(gname(g))}</b><small>${esc(g.model)} · ${esc(g.backdrop)}</small><div class="win-p">${ton(price(g))}</div><button class="btn btn-g btn-sm" data-sell1="${it.u}">Продать</button></div>`}).join('')}</div>
@@ -99,17 +99,17 @@ P.case=id=>{const c=CB[id];if(!c)return P.home();return `<a class="back" href="#
 P.case.title='Кейс';
 P.case.after=id=>{const c=CB[id];if(!c)return;$$('[data-n]').forEach(b=>b.onclick=()=>{openN=+b.dataset.n;$$('[data-n]').forEach(x=>x.classList.toggle('on',x===b));$('#openB').innerHTML=ic('play')+`Открыть за ${fmt(c.price*openN)} TON`;snd('ui',.3)});
  $('#fastC').onchange=e=>{S().fast=e.target.checked;save()};$('#openB').onclick=()=>openCase(c,openN)};
-const CW=148;
+let CW=148;const RN=()=>MOB()?36:50,RA=()=>MOB()?30:42;
 function buildReel(items,w,win,n=50,at=42){const arr=[];for(let i=0;i<n;i++)arr.push(i===at?win:(Math.random()<.25?items[Math.floor(Math.random()*Math.min(4,items.length))]:pickW(items,w)));return arr}
 function openCase(c,n){if(busy)return;const cost=c.price*n;if(S().bal<cost){toast('Недостаточно виртуальных TON — нажмите «+» у баланса');return}
  busy=true;setBal(-cost);const s=S();s.cs.opened+=n;s.cs.spent+=cost;
  const wins=Array.from({length:n},()=>pickW(c.items,c.w));const box=$('#reels');
- box.innerHTML=wins.map((g,i)=>`<div class="reel"><div class="mark"></div><div class="rtrack" id="rt${i}">${buildReel(c.items,c.w,g).map(x=>ri(x,c.price)).join('')}</div></div>`).join('');
+ CW=MOB()?126:148;const AT=RA();box.innerHTML=wins.map((g,i)=>`<div class="reel"><div class="mark"></div><div class="rtrack" id="rt${i}">${buildReel(c.items,c.w,g,RN(),AT).map(x=>ri(x,c.price)).join('')}</div></div>`).join('');
  box.scrollIntoView({behavior:'smooth',block:'center'});snd('open',.5);$('#openB').disabled=true;
  const dur=S().fast?1600:6000;const tracks=wins.map((_,i)=>$('#rt'+i));
- requestAnimationFrame(()=>{tracks.forEach(t=>{const W=t.parentElement.clientWidth;const x=-(42*CW+CW/2-W/2+(Math.random()*.8-.4)*CW);t.style.transition=`transform ${dur}ms cubic-bezier(.08,.72,.12,1)`;t.style.transform=`translateX(${x}px)`});
+ requestAnimationFrame(()=>{tracks.forEach(t=>{const W=t.parentElement.clientWidth;const x=-(AT*CW+CW/2-W/2+(Math.random()*.8-.4)*CW);t.style.transition=`transform ${dur}ms cubic-bezier(.08,.72,.12,1)`;t.style.transform=`translateX(${x}px)`});
   let last=-1;const t0=performance.now();const loop=()=>{const m=new DOMMatrix(getComputedStyle(tracks[0]).transform);const idx=Math.floor((-m.m41+tracks[0].parentElement.clientWidth/2)/CW);if(idx!==last){last=idx;snd('tick',.18)}if(performance.now()-t0<dur)requestAnimationFrame(loop)};requestAnimationFrame(loop)});
- setTimeout(()=>{tracks.forEach(t=>t.children[42].classList.add('won'));const its=wins.map(g=>addInv(g,'case'));s.cs.won+=wins.reduce((a,g)=>a+price(g),0);wins.forEach(g=>{G.log('case',g.id,`Выпал из кейса «${c.name}»`);pushFeed({g,p:c.price,who:S().nick,you:true})});save();G.updNav();busy=false;$('#openB').disabled=false;setTimeout(()=>winModal(its,c.price),350)},dur+150)}
+ setTimeout(()=>{tracks.forEach(t=>t.children[AT]&&t.children[AT].classList.add('won'));const its=wins.map(g=>addInv(g,'case'));s.cs.won+=wins.reduce((a,g)=>a+price(g),0);wins.forEach(g=>{G.log('case',g.id,`Выпал из кейса «${c.name}»`);pushFeed({g,p:c.price,who:S().nick,you:true})});save();G.updNav();busy=false;$('#openB').disabled=false;setTimeout(()=>{if(MOB())tracks.forEach(t=>{const w=t.children[AT];if(w){t.style.transition='none';t.style.transform='none';t.parentElement.classList.add('done');t.innerHTML='';t.appendChild(w)}});winModal(its,c.price)},350)},dur+150)}
 
 /* ---------- upgrade ---------- */
 const UP={st:[],tg:null,q:'',mult:0};
@@ -122,7 +122,7 @@ P.upgrade=()=>`<section style="margin-top:36px"><span class="eyebrow">Апгре
  <div class="up-col glass"><div class="up-h"><b>Цель</b><span id="upTg">—</span></div><div class="sbox" style="margin-bottom:10px">${ic('search')}<input class="inp" id="upQ" placeholder="Поиск подарка…"></div><div class="up-inv" id="upList"></div></div></div>`;
 P.upgrade.title='Апгрейд';
 function upRender(){const s=S();UP.st=UP.st.filter(u=>s.inv.some(x=>x.u===u));const sv=stakeV();
- $('#upStake').innerHTML=ton(sv);$('#upSlots').innerHTML=Array.from({length:6},(_,i)=>{const u=UP.st[i];const it=u&&s.inv.find(x=>x.u===u);return it?`<div class="slot f" data-unst="${u}"><img src="${BY[it.id].img}" alt=""><span>${fmt(price(BY[it.id]))}</span></div>`:'<div class="slot">+</div>'}).join('');
+ $('#upStake').innerHTML=ton(sv);$('#upSlots').innerHTML=Array.from({length:6},(_,i)=>{const u=UP.st[i];const it=u&&s.inv.find(x=>x.u===u);return it?`<div class="slot f" data-unst="${u}"><img src="${BY[it.id].th}" alt=""><span>${fmt(price(BY[it.id]))}</span></div>`:'<div class="slot">+</div>'}).join('');
  $('#upInv').innerHTML=s.inv.length?[...s.inv].sort((a,b)=>price(BY[b.id])-price(BY[a.id])).map(it=>ri(BY[it.id],sv||10,`data-st="${it.u}" class="${UP.st.includes(it.u)?'sel':''}"`).replace('class="ri ','class="ri '+(UP.st.includes(it.u)?'sel ':''))).join(''):`<div class="empty" style="padding:24px">Инвентарь пуст — <a href="#/home" style="color:#c6ff3d">откройте кейс</a></div>`;
  const q=UP.q.toLowerCase();const list=POOL.filter(g=>price(g)>sv&&(!q||(gname(g)+' '+g.model).toLowerCase().includes(q))).sort((a,b)=>price(a)-price(b));
  if(UP.tg&&price(UP.tg)<=sv)UP.tg=null;
@@ -137,7 +137,7 @@ P.upgrade.after=()=>{upRender();let spinning=false;
  let rot=0;$('#upGo').onclick=()=>{const ch=upChance();if(!ch||spinning)return;spinning=true;$('#upGo').disabled=true;const win=Math.random()<ch;const ang=win?Math.random()*ch*360*.96+ch*360*.02:ch*360+Math.random()*(360-ch*360)*.96+ (360-ch*360)*.02;
   const dur=S().fast?1500:4600;rot=rot-rot%360+360*(S().fast?3:6)+ang;const p=$('#wPtr');p.style.transition=`transform ${dur}ms cubic-bezier(.12,.75,.15,1)`;p.style.transform=`rotate(${rot}deg)`;snd('open',.4);
   setTimeout(()=>{const s=S();const stake=[...UP.st],tg=UP.tg;rmInv(stake);let res;if(win){res=addInv(tg,'upgrade');s.cs.uw++;snd('uwin',.6);G.log('upgrade',tg.id,`Апгрейд успешен (${(ch*100).toFixed(1)}%)`);pushFeed({g:tg,p:price(tg)/2,who:s.nick,you:true})}else{s.cs.ul++;snd('ulose',.6);hap('lose');G.log('upgrade',null,`Апгрейд не удался (${(ch*100).toFixed(1)}%)`)}
-   UP.st=[];save();G.updNav();$('#upHist').insertAdjacentHTML('afterbegin',`<div class="uh ${win?'w':'l'}"><img src="${tg.img}" alt="">${win?'Успех':'Неудача'} · ${(ch*100).toFixed(1)}%</div>`);
+   UP.st=[];save();G.updNav();$('#upHist').insertAdjacentHTML('afterbegin',`<div class="uh ${win?'w':'l'}"><img src="${tg.th}" alt="">${win?'Успех':'Неудача'} · ${(ch*100).toFixed(1)}%</div>`);
    spinning=false;upRender();if(win)winModal([res],price(tg)/2,'Апгрейд успешен');else toast('Не повезло — ставка сгорела')},dur+100)}};
 /* ---------- battles ---------- */
 const BT={cases:[],n:2,run:false};
@@ -145,7 +145,7 @@ P.battles=()=>`<section style="margin-top:36px"><span class="eyebrow">Батлы
  <div id="btWrap"></div>`;
 P.battles.title='Батлы';
 function btSetup(){const cost=BT.cases.reduce((s,id)=>s+CB[id].price,0);$('#btWrap').innerHTML=`<div class="bt-set"><div class="glass bt-pick"><div class="up-h"><b>Кейсы</b><span>нажмите, чтобы добавить</span></div><div class="bt-cases">${CASES.map(c=>`<button class="bt-c" data-addc="${c.id}" style="--c1:${c.c1};--c2:${c.c2}">${caseCover(c)}<b>${esc(c.name)}</b>${ton(c.price)}</button>`).join('')}</div></div>
- <div class="glass bt-sum"><div class="up-h"><b>Раунды · ${BT.cases.length}/6</b><span>${ton(cost)}</span></div><div class="bt-rounds">${BT.cases.map((id,i)=>`<div class="bt-r" data-rmc="${i}"><img src="${CB[id].items[0].img}" alt=""><span>${i+1}. ${esc(CB[id].name)}</span>${ic('x')}</div>`).join('')||'<div class="empty" style="padding:20px">Добавьте кейсы слева</div>'}</div>
+ <div class="glass bt-sum"><div class="up-h"><b>Раунды · ${BT.cases.length}/6</b><span>${ton(cost)}</span></div><div class="bt-rounds">${BT.cases.map((id,i)=>`<div class="bt-r" data-rmc="${i}"><img src="${CB[id].items[0].th}" alt=""><span>${i+1}. ${esc(CB[id].name)}</span>${ic('x')}</div>`).join('')||'<div class="empty" style="padding:20px">Добавьте кейсы слева</div>'}</div>
  <div class="up-h" style="margin-top:16px"><b>Игроки</b></div><div class="pills">${[2,3,4].map(n=>`<button class="pill ${BT.n===n?'on':''}" data-pn="${n}">${n===2?'1 на 1':n===3?'1 на 1 на 1':'1×1×1×1'}</button>`).join('')}</div>
  <button class="btn btn-p big" id="btGo" style="margin-top:18px;width:100%;justify-content:center" ${BT.cases.length?'':'disabled'}>${ic('layers')}Начать батл за ${fmt(cost)} TON</button></div></div>`;
  $$('[data-addc]').forEach(b=>b.onclick=()=>{if(BT.cases.length>=6)return toast('Максимум 6 раундов');BT.cases.push(b.dataset.addc);snd('ui',.25);btSetup()});
@@ -159,10 +159,10 @@ async function btStart(){const cost=BT.cases.reduce((s,id)=>s+CB[id].price,0);if
  const w=ms=>new Promise(r=>setTimeout(r,ms));const fast=S().fast,dur=fast?1100:2800;
  for(let r=0;r<BT.cases.length;r++){const c=CB[BT.cases[r]];$('#btRound').innerHTML=`Раунд ${r+1} из ${BT.cases.length} · ${esc(c.name)}`;snd('open',.35);
   const res=pl.map(()=>pickW(c.items,c.w));
-  pl.forEach((p,i)=>{const t=$('#vt'+i);const arr=buildReel(c.items,c.w,res[i],34,28);t.style.transition='none';t.style.transform='translateY(0)';t.innerHTML=arr.map(x=>`<div class="vi ${rcls(price(x),c.price)}"><img src="${x.img}" alt=""><span>${fmt(price(x))}</span></div>`).join('');
+  pl.forEach((p,i)=>{const t=$('#vt'+i);const arr=buildReel(c.items,c.w,res[i],34,28);t.style.transition='none';t.style.transform='translateY(0)';t.innerHTML=arr.map(x=>`<div class="vi ${rcls(price(x),c.price)}"><img src="${x.th||x.img}" alt=""><span>${fmt(price(x))}</span></div>`).join('');
    requestAnimationFrame(()=>requestAnimationFrame(()=>{const H=t.parentElement.clientHeight;t.style.transition=`transform ${dur}ms cubic-bezier(.1,.75,.15,1)`;t.style.transform=`translateY(${-(28*VH+VH/2-H/2)}px)`}))});
   await w(dur+120);
-  pl.forEach((p,i)=>{p.tot+=price(res[i]);p.items.push(res[i]);$('#pt'+i).innerHTML=ton(p.tot);$('#pd'+i).insertAdjacentHTML('beforeend',`<div class="pdi ${rcls(price(res[i]),c.price)}"><img src="${res[i].img}" alt=""><span>${fmt(price(res[i]))}</span></div>`)});
+  pl.forEach((p,i)=>{p.tot+=price(res[i]);p.items.push(res[i]);$('#pt'+i).innerHTML=ton(p.tot);$('#pd'+i).insertAdjacentHTML('beforeend',`<div class="pdi ${rcls(price(res[i]),c.price)}"><img src="${res[i].th||res[i].img}" alt=""><span>${fmt(price(res[i]))}</span></div>`)});
   sndWin(rcls(Math.max(...res.map(price)),c.price));await w(fast?250:700)}
  const mx=Math.max(...pl.map(p=>p.tot));const top=pl.filter(p=>p.tot===mx);const winner=top[Math.floor(Math.random()*top.length)];const wi=pl.indexOf(winner);$('#pc'+wi).classList.add('winner');
  const all=pl.flatMap(p=>p.items);const total=all.reduce((s,g)=>s+price(g),0);const s=S();
