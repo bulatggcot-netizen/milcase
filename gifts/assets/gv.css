@@ -644,3 +644,8 @@ html.tg .nav{padding:10px 12px}html.tg .pbtn{display:none}
 .ri{width:118px}.reel{height:176px;mask-image:none}.reel.done .rtrack{justify-content:center}.ri.won{animation:none;transform:scale(1.04)}}
 html.tg .blob,html.tg .noise,html.tg #bgfx{display:none!important}
 html.tg .glass,html.tg .nav,html.tg .modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+.win-bb{display:flex;gap:6px}
+.wd-it{display:flex;gap:14px;align-items:center;margin:16px 0}.wd-it img{width:80px;height:80px;object-fit:cover}.wd-it b{display:block;margin-bottom:4px}
+.wd-rules{font-size:13px;color:#c9cfdc;line-height:1.55;display:grid;gap:8px;padding:14px;background:#0b0d12;box-shadow:inset 0 0 0 1px #20242f}
+.wd-pend{margin-top:16px;padding:14px;display:grid;gap:8px}.wd-pend>b{font-family:'Russo One';font-weight:400}.wd-pend div{display:flex;align-items:center;gap:10px;font-size:13px}.wd-pend img{width:32px;height:32px}.wd-pend span{margin-left:auto;color:#ffc94a;font-size:12px}
