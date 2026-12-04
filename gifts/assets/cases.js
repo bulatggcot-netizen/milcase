@@ -15,9 +15,9 @@ const save=()=>G.save();
 const AU={};const snd=(n,v=.5)=>{if(S().mute)return;try{const a=(AU[n]=AU[n]||new Audio('assets/snd/'+n+'.mp3')).cloneNode();a.volume=v;a.play().catch(()=>{})}catch(e){}};
 /* balance */
 const setBal=d=>{const s=S();s.bal=Math.round((s.bal+d)*100)/100;save();GVBALUPD()};
-window.GVBAL=()=>`<div class="bal" id="balBox"><span class="bv" id="balV">${ton(S().bal)}</span><button class="bonus" id="bonusB" title="Демо-пополнение">${ic('plus')}</button></div><button class="mute" id="muteB" title="Звук">${S().mute?MUT:VOL}</button>`;
+window.GVBAL=()=>`<div class="bal" id="balBox"><span class="bv" id="balV">${ton(S().bal)}</span></div><button class="mute" id="muteB" title="Звук">${S().mute?MUT:VOL}</button>`;
 window.GVBALUPD=()=>{const e=$('#balV');if(e){e.innerHTML=ton(S().bal);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}};
-document.addEventListener('click',e=>{if(e.target.closest('#bonusB')){e.preventDefault();bonus()}if(e.target.closest('#muteB')){S().mute=!S().mute;save();e.target.closest('#muteB').innerHTML=S().mute?MUT:VOL}});
+document.addEventListener('click',e=>{if(e.target.closest('#muteB')){S().mute=!S().mute;save();e.target.closest('#muteB').innerHTML=S().mute?MUT:VOL}});
 function bonus(){const s=S(),cd=3*60e3,left=s.bonusAt+cd-Date.now();if(left>0){toast(`Бонус будет доступен через ${Math.ceil(left/1000)} с`);return}const amt=s.bal<20?100:50;s.bonusAt=Date.now();setBal(amt);G.log('bonus',null,`Демо-бонус +${amt} TON`);snd('sell');toast(`+${amt} виртуальных TON на баланс`)}
 /* weights: w ~ v^-a, EV = target */
 function solveW(vals,target){const vmin=Math.min(...vals),vmax=Math.max(...vals);target=Math.min(vmax*.999,Math.max(vmin*1.001,target));const ev=a=>{let s=0,e=0;for(const v of vals){const w=Math.pow(v/vmin,-a);s+=w;e+=w*v}return e/s};let lo=-8,hi=14;for(let i=0;i<80;i++){const m=(lo+hi)/2;ev(m)>target?lo=m:hi=m}const a=(lo+hi)/2,w=vals.map(v=>Math.pow(v/vmin,-a)),t=w.reduce((x,y)=>x+y,0);return w.map(x=>x/t)}
@@ -76,7 +76,7 @@ P.home=()=>{const heroIds=['PlushPepe-17','DurovsCap-101','HeartLocket-101','Pre
  const pos=[{l:'26%',t:'18%',w:230,r0:'-4deg',r1:'3deg',z:60,d:0},{l:'2%',t:'4%',w:150,r0:'-10deg',r1:'-4deg',z:20,d:-2},{l:'66%',t:'2%',w:140,r0:'6deg',r1:'12deg',z:10,d:-4},{l:'0%',t:'60%',w:160,r0:'4deg',r1:'-3deg',z:30,d:-1},{l:'64%',t:'58%',w:170,r0:'-6deg',r1:'2deg',z:40,d:-3}];
  const groups=[['Дешёвые',c=>c.price<50],['Средние',c=>c.price>=50&&c.price<300],['Премиум',c=>c.price>=300]];
  return `<section class="hero"><div class="hero-grid"></div><span class="geo g1"></span><span class="geo g2"></span><span class="geo g3"></span>
- <div class="hero-l"><span class="badge"><i>DEMO</i>Виртуальный баланс · без реальных денег</span>
+ <div class="hero-l"><span class="badge"><i>NEW</i>${CASES.length} кейсов с NFT-подарками Telegram</span>
  <h1><span class="l"><span>ОТКРЫВАЙ</span></span><span class="l"><span>КЕЙСЫ С</span></span><span class="l"><span><em>NFT-ПОДАРКАМИ</em></span></span></h1>
  <p>${CASES.length} кейсов с настоящими коллекционными подарками Telegram, апгрейды до 75%, батлы с ботами и контракты. Цены — floor коллекций на Fragment, шансы каждого подарка открыты.</p>
  <div class="cta"><a class="btn btn-p" href="#cases">${ic('grid')}Выбрать кейс</a><a class="btn btn-g" href="#/upgrade">${ic('spark')}Апгрейд</a></div>
@@ -85,7 +85,7 @@ P.home=()=>{const heroIds=['PlushPepe-17','DurovsCap-101','HeartLocket-101','Pre
  ${heroIds.map((id,i)=>{const g=BY[id],p=pos[i];return `<div class="fl" data-depth="${p.z}" style="left:${p.l};top:${p.t};width:${p.w}px;height:${p.w}px"><div class="fi" style="--gc:${g.bg};--r0:${p.r0};--r1:${p.r1};animation-delay:${p.d}s;width:100%;height:100%" data-go="#/gift/${g.id}"><img src="${g.img}" alt="">${i===0?`<span class="cap">${esc(g.cn)} · ${fmt(price(g))} TON</span>`:''}</div></div>`}).join('')}<div class="shadow-floor"></div></div></div></section>
  <div class="modes">${[['#/upgrade','spark','Апгрейд','Шанс до 75%, x1.5–x10'],['#/battles','layers','Батлы','До 4 игроков, до 6 раундов'],['#/contracts','model','Контракты','3–10 подарков → один новый'],['#/catalog','grid','Все подарки',POOL.length+' NFT с ценами Fragment']].map(([h,i,a,b])=>`<a class="mode reveal" href="${h}"><span class="ic">${ic(i)}</span><div><b>${a}</b><span>${b}</span></div>${ic('arrow')}</a>`).join('')}</div>
  <div id="cases"></div>${groups.map(([n,f])=>{const cs=CASES.filter(f);return cs.length?`<section class="sec"><div class="sh reveal"><div><span class="eyebrow">Кейсы MILCASE</span><h2>${n}</h2></div></div><div class="cases">${cs.map(caseCard).join('')}</div></section>`:''}).join('')}
- <p class="note" style="margin-top:40px">Каждый кейс: средний возврат 90% от цены (RTP) и около 30% шанс получить подарок дороже кейса. Шансы показаны на странице кейса. Это игра на виртуальные TON: пополнить реальными деньгами или вывести нельзя.</p>`};
+ <p class="note" style="margin-top:40px">Каждый кейс: средний возврат 90% от цены (RTP) и около 30% шанс получить подарок дороже кейса. Шансы показаны на странице кейса.</p>`};
 P.home.after=()=>{oldHomeAfter&&oldHomeAfter();const a=$('a[href="#cases"]');if(a)a.onclick=e=>{e.preventDefault();$('#cases').scrollIntoView({behavior:'smooth'})}};
 /* ---------- case page ---------- */
 let openN=1,busy=false;
@@ -101,7 +101,7 @@ P.case.after=id=>{const c=CB[id];if(!c)return;$$('[data-n]').forEach(b=>b.onclic
  $('#fastC').onchange=e=>{S().fast=e.target.checked;save()};$('#openB').onclick=()=>openCase(c,openN)};
 let CW=148;const RN=()=>MOB()?36:50,RA=()=>MOB()?30:42;
 function buildReel(items,w,win,n=50,at=42){const arr=[];for(let i=0;i<n;i++)arr.push(i===at?win:(Math.random()<.25?items[Math.floor(Math.random()*Math.min(4,items.length))]:pickW(items,w)));return arr}
-function openCase(c,n){if(busy)return;const cost=c.price*n;if(S().bal<cost){toast('Недостаточно виртуальных TON — нажмите «+» у баланса');return}
+function openCase(c,n){if(busy)return;const cost=c.price*n;if(S().bal<cost){toast('Недостаточно TON на балансе — продайте подарки из инвентаря');return}
  busy=true;setBal(-cost);const s=S();s.cs.opened+=n;s.cs.spent+=cost;
  const wins=Array.from({length:n},()=>pickW(c.items,c.w));const box=$('#reels');
  CW=MOB()?126:148;const AT=RA();box.innerHTML=wins.map((g,i)=>`<div class="reel"><div class="mark"></div><div class="rtrack" id="rt${i}">${buildReel(c.items,c.w,g,RN(),AT).map(x=>ri(x,c.price)).join('')}</div></div>`).join('');
@@ -153,7 +153,7 @@ function btSetup(){const cost=BT.cases.reduce((s,id)=>s+CB[id].price,0);$('#btWr
  $$('[data-pn]').forEach(b=>b.onclick=()=>{BT.n=+b.dataset.pn;btSetup()});$('#btGo').onclick=btStart}
 P.battles.after=()=>btSetup();
 const VH=124;
-async function btStart(){const cost=BT.cases.reduce((s,id)=>s+CB[id].price,0);if(S().bal<cost)return toast('Недостаточно виртуальных TON');setBal(-cost);
+async function btStart(){const cost=BT.cases.reduce((s,id)=>s+CB[id].price,0);if(S().bal<cost)return toast('Недостаточно TON на балансе');setBal(-cost);
  const bots=[...BOTS].sort(()=>Math.random()-.5).slice(0,BT.n-1);const pl=[{name:S().nick,you:true,tot:0,items:[]},...bots.map(b=>({name:b,tot:0,items:[]}))];
  $('#btWrap').innerHTML=`<div class="arena" style="--n:${pl.length}">${pl.map((p,i)=>`<div class="pcol ${p.you?'you':''}" id="pc${i}"><div class="ph"><span class="pav">${esc(p.name[0].toUpperCase())}</span><b>${esc(p.name)}${p.you?' (вы)':' · бот'}</b><span class="ptot" id="pt${i}">${ton(0)}</span></div><div class="vreel"><div class="vmark"></div><div class="vtrack" id="vt${i}"></div></div><div class="pdrops" id="pd${i}"></div></div>`).join('')}</div><div class="bt-round" id="btRound"></div>`;
  const w=ms=>new Promise(r=>setTimeout(r,ms));const fast=S().fast,dur=fast?1100:2800;
@@ -188,7 +188,7 @@ P.contracts.after=()=>{ctRender();let busyC=false;
 /* ---------- profile: inventory ---------- */
 const oldProf=P.profile,oldProfAfter=P.profile.after;let invSort='price';
 P.profile=()=>{const s=S(),inv=[...s.inv].sort(invSort==='price'?(a,b)=>price(BY[b.id])-price(BY[a.id]):(a,b)=>b.t-a.t);const tot=inv.reduce((a,it)=>a+price(BY[it.id]),0);const cs=s.cs;
- return oldProf()+`<section class="sec" style="margin-top:30px"><div class="sh"><div><span class="eyebrow">Инвентарь</span><h2>Мои подарки · ${inv.length}</h2><p class="sub">На ${fmt(tot)} TON (виртуально). Продажа возвращает floor-цену на демо-баланс.</p></div><div class="my-tools"><select class="sel" id="invSort" style="width:auto"><option value="price" ${invSort==='price'?'selected':''}>Сначала дорогие</option><option value="new" ${invSort==='new'?'selected':''}>Сначала новые</option></select>${inv.length?`<button class="btn btn-g btn-sm" id="sellAllInv">Продать всё · ${fmt(tot)}</button>`:''}</div></div>
+ return oldProf()+`<section class="sec" style="margin-top:30px"><div class="sh"><div><span class="eyebrow">Инвентарь</span><h2>Мои подарки · ${inv.length}</h2><p class="sub">На ${fmt(tot)} TON. Продажа возвращает floor-цену на баланс.</p></div><div class="my-tools"><select class="sel" id="invSort" style="width:auto"><option value="price" ${invSort==='price'?'selected':''}>Сначала дорогие</option><option value="new" ${invSort==='new'?'selected':''}>Сначала новые</option></select>${inv.length?`<button class="btn btn-g btn-sm" id="sellAllInv">Продать всё · ${fmt(tot)}</button>`:''}</div></div>
  <div class="kpis">${[['Открыто кейсов',cs.opened,'#c6ff3d'],['Апгрейды',cs.uw+' / '+(cs.uw+cs.ul),'#8b5cff'],['Батлы',cs.bw+' / '+(cs.bw+cs.bl),'#ffc94a'],['Лучший дроп',cs.best&&BY[cs.best]?fmt(price(BY[cs.best]))+' TON':'—','#9be21f']].map(([a,b,c])=>`<div class="kpi glass" style="--kc:${c}"><small>${a}</small><b style="font-size:26px">${b}</b></div>`).join('')}</div>
  <div class="inv-g" style="margin-top:18px">${inv.map(it=>{const g=BY[it.id];return `<div class="inv-it ${rcls(price(g),20)}"><a href="#/gift/${g.id}"><img src="${g.img}" alt=""></a><b>${esc(gname(g))}</b>${ton(price(g))}<div class="inv-b"><button class="ibtn" data-sellinv="${it.u}">Продать</button><a class="ibtn" href="#/upgrade" data-upinv="${it.u}">Апгрейд</a></div></div>`}).join('')||'<div class="empty" style="grid-column:1/-1"><b>Инвентарь пуст</b><p style="margin-bottom:16px">Откройте первый кейс</p><a class="btn btn-p btn-sm" href="#/home">К кейсам</a></div>'}</div></section>`};
 P.profile.after=()=>{oldProfAfter&&oldProfAfter();const so=$('#invSort');if(so)so.onchange=e=>{invSort=e.target.value;G.go(true)};
