@@ -208,22 +208,30 @@ $('rot').onclick=()=>{cam.azT+=Math.PI/2;YG.sfx(330,0.05,'sine',0.08)};
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),v2=new THREE.Vector2();
 function groundAt(x,y){v2.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(v2,camera);const p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?p:null}
 function tileAt(x,y){const p=groundAt(x,y);if(!p)return null;return [Math.floor(p.x+N/2),Math.floor(p.z+N/2)]}
-const ptrs=new Map();let moved=false,startX=0,startY=0,pinch0=0,d0=0,lastRoad=null;
+const ptrs=new Map();let moved=false,startX=0,startY=0,pinch0=0,d0=0,lastRoad=null,panOnly=false;
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(ptrs.size===1){moved=false;startX=e.clientX;startY=e.clientY;lastRoad=null;if(mode==='road'){const t=tileAt(e.clientX,e.clientY);if(t){tryBuild(...t,true);lastRoad=t}}}
+ if(ptrs.size===1){moved=false;startX=e.clientX;startY=e.clientY;lastRoad=null;panOnly=e.pointerType==='mouse'&&e.button!==0;if(mode==='road'&&!panOnly){const t=tileAt(e.clientX,e.clientY);if(t){tryBuild(...t,true);lastRoad=t}}}
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);d0=cam.d}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const px=p.x,py=p.y;p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);cam.d=Math.max(6,Math.min(32,d0*pinch0/Math.max(20,d)));moved=true;return}
  if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)moved=true;
- if(mode==='road'){const t=tileAt(e.clientX,e.clientY);if(t&&(!lastRoad||t[0]!==lastRoad[0]||t[1]!==lastRoad[1])){tryBuild(...t,true);lastRoad=t}return}
+ if(mode==='road'&&!panOnly){const t=tileAt(e.clientX,e.clientY);if(t&&(!lastRoad||t[0]!==lastRoad[0]||t[1]!==lastRoad[1])){tryBuild(...t,true);lastRoad=t}return}
  if(moved){const g1=groundAt(px,py),g2=groundAt(e.clientX,e.clientY);if(g1&&g2){cam.tx=Math.max(-N/2,Math.min(N/2,cam.tx+g1.x-g2.x));cam.tz=Math.max(-N/2,Math.min(N/2,cam.tz+g1.z-g2.z));placeCam()}}});
-const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(was===1&&!moved&&mode!=='road'){const t=tileAt(e.clientX,e.clientY);if(!t)return;const [i,j]=t;if(i<0||j<0||i>=N||j>=N)return;
+const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(panOnly){panOnly=false;return}if(was===1&&!moved&&mode!=='road'){const t=tileAt(e.clientX,e.clientY);if(!t)return;const [i,j]=t;if(i<0||j<0||i>=N||j>=N)return;
   if(mode)tryBuild(i,j);else if(S.grid[i][j]){YG.sfx(500,0.05,'sine',0.08);openPanel(i,j)}else closePanel()}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));
 cv.addEventListener('wheel',e=>{cam.d=Math.max(6,Math.min(32,cam.d*(e.deltaY>0?1.1:0.9)))},{passive:true});
 $('boost').onclick=()=>{if(boostOn())return;paused=true;YG.rewarded(()=>{S.boostUntil=Date.now()+180000;toast(L.boostOn+'3:00');save()},()=>{paused=false;ui()})};
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+
+const keys=new Set();
+addEventListener('keydown',e=>{const k=e.code;keys.add(k);if(k==='KeyQ')cam.azT-=Math.PI/2;if(k==='KeyE')cam.azT+=Math.PI/2;if(k==='Escape'){setMode(null);closePanel()}
+ if(k==='Equal'||k==='NumpadAdd')cam.d=Math.max(6,cam.d*0.9);if(k==='Minus'||k==='NumpadSubtract')cam.d=Math.min(32,cam.d*1.1);
+ const n=parseInt(e.key);if(n>=1&&n<=ORDER.length){const t=ORDER[n-1];if(S.level>=DEF[t].lvl)setMode(mode===t?null:t)}});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+function keyPan(dt){let f=0,r=0;if(keys.has('KeyW')||keys.has('ArrowUp'))f+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))f-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))r+=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))r-=1;
+ if(!f&&!r)return;const sp=cam.d*0.6*dt;const fx=-Math.sin(cam.az),fz=-Math.cos(cam.az);cam.tx=Math.max(-N/2,Math.min(N/2,cam.tx+(fx*f-fz*r)*sp));cam.tz=Math.max(-N/2,Math.min(N/2,cam.tz+(fz*f+fx*r)*sp))}
 // ---------- save/load ----------
 function save(){S.last=Date.now();YG.set('city',S)}
 function load(){const s=YG.get('city',null);if(s&&s.grid&&s.grid.length===N){S=Object.assign(S,s)}else{
@@ -236,7 +244,7 @@ let paused=false;
 YG.on('pause',()=>{paused=true});YG.on('resume',()=>{if(!YG.adOpen)paused=false});
 // ---------- loop ----------
 const clock=new THREE.Clock();let acc=0;
-function loop(){requestAnimationFrame(loop);const dt=Math.min(0.05,clock.getDelta());placeCam();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(0.05,clock.getDelta());keyPan(dt);placeCam();
  if(!paused){acc+=dt;if(acc>=1){acc-=1;tick()}
   for(const s of spinners)s.userData.spin.rotation.z+=dt*(2+(S.grid?0:0));updSmoke(dt);updCars(dt);updBursts(dt);
   const t=performance.now()/1000;for(const w of waters)w.userData.water.scale.setScalar(1+0.06*Math.sin(t*3));for(const l of lamps)l.userData.lamp.visible=Math.sin(t*4)>0;
