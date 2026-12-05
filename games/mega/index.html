@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Мегаполис</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1626;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eef6;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#ld{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#1c3354,#0c1626);font-size:34px;font-weight:900;letter-spacing:4px}
+#ld small{font-size:14px;letter-spacing:0;font-weight:500;opacity:.7;margin-top:10px}
+.glass{background:rgba(14,24,40,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#top{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:14px;padding:7px 12px;z-index:10;flex-wrap:wrap;font-size:13px}
+#top .v{font-weight:800;font-size:15px}#top label{opacity:.65;font-size:11px;display:block}
+#top .pos{color:#5fe08a}#top .neg{color:#ff6b5e}
+#speed{display:flex;gap:3px}#speed button,#top .tb{border:0;border-radius:8px;background:#22324a;color:#e8eef6;font-weight:800;padding:6px 9px;font-size:12px;cursor:pointer}
+#speed button.on{background:#3b82f6}#top .tb{background:#2a3f5f}
+#ticker{flex:1 1 220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9;font-size:12px}
+#ticker.flash{animation:fl 1.2s}@keyframes fl{0%{color:#ffd23a}100%{color:#e8eef6}}
+#dem{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 64px);padding:8px;z-index:9;display:flex;gap:6px;align-items:flex-end}
+#dem div{width:16px;text-align:center;font-size:10px;font-weight:800}#dem span{display:block;position:relative;height:60px;background:#1a2638;border-radius:4px;overflow:hidden;margin-bottom:3px}
+#dem i{position:absolute;left:0;right:0;transition:all .4s}#dem span:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#fff5}
+#right{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 64px);width:210px;z-index:9;display:flex;flex-direction:column;gap:8px}
+#mini{width:100%;aspect-ratio:1;border-radius:10px;cursor:pointer;display:block}
+#ovsel{width:100%;background:#22324a;color:#fff;border:0;border-radius:8px;padding:7px;font-weight:700}
+#log{max-height:32vh;overflow:auto;padding:6px;font-size:11.5px}
+#log .ev{padding:5px 7px;border-radius:8px;margin-bottom:4px;background:#ffffff08;cursor:pointer;border-left:3px solid #5b6475}
+#log .ev small{display:block;opacity:.55;font-size:10px}#log .open{background:#ffffff14}
+#log .fire{border-color:#e0443a}#log .police,#log .demo{border-color:#3b82f6}#log .acc{border-color:#f08a20}#log .util{border-color:#00a0c8}#log .fest{border-color:#9b59b6}
+#bottom{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:10;padding:6px}
+#cats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:5px}#cats::-webkit-scrollbar{display:none}
+#cats button{flex:none;border:0;border-radius:8px;background:#1d2b42;color:#cfd8e6;font-weight:700;padding:6px 10px;font-size:12px;cursor:pointer}#cats button.on{background:#3b82f6;color:#fff}
+#items{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;align-items:stretch}
+.card{flex:none;width:96px;background:#1a273c;border-radius:10px;padding:4px;text-align:center;cursor:pointer;border:2px solid transparent}
+.card img{width:88px;height:70px;object-fit:contain;display:block;margin:0 auto}.card b{display:block;font-size:10.5px;line-height:1.15;min-height:24px}.card i{font-style:normal;font-size:11px;color:#ffd23a;font-weight:800}
+.card.sel{border-color:#3b82f6;background:#22365a}
+.stylebox{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;max-width:330px;font-size:11px;padding:2px 6px}.stylebox span{width:100%;opacity:.7}
+.stylebox button{border:0;border-radius:6px;background:#22324a;color:#dfe6f0;padding:4px 7px;font-size:11px;cursor:pointer}.stylebox button.on{background:#9b59b6;color:#fff}
+#toolbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 158px);display:none;align-items:center;gap:10px;padding:7px 12px;z-index:11;font-size:12.5px;max-width:92vw}
+#toolbar button{border:0;border-radius:8px;background:#e0443a;color:#fff;font-weight:800;padding:6px 10px;cursor:pointer}
+#info{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 160px);width:min(380px,94vw);max-height:56vh;overflow:auto;padding:12px;z-index:12;display:none;font-size:12.5px}
+#info h3{margin:0 0 6px;font-size:16px}#info p{margin:5px 0}#info table{width:100%;border-collapse:collapse;font-size:11px}#info td{padding:3px 4px;border-bottom:1px solid #ffffff12}
+#info .util span{display:inline-block;margin:2px;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:700}#info .ok{background:#1f6b3a}#info .no{background:#8a2a22}
+.warn{color:#ff8a7a;font-weight:700}.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1;border:0;border-radius:8px;padding:8px;font-weight:800;cursor:pointer;background:#2a3f5f;color:#fff}.row button:first-child{background:#8a2a22}
+#mayor{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,96vw);max-height:86vh;overflow:auto;z-index:20;display:none;padding:12px}
+.mtabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.mtabs button{border:0;border-radius:8px;background:#22324a;color:#dfe6f0;padding:7px 10px;font-weight:700;cursor:pointer}.mtabs button.on{background:#3b82f6}.mtabs .x{margin-left:auto;background:#8a2a22}
+.mbody{font-size:13px}.mbody h4{margin:12px 0 4px}.mbody label{display:flex;align-items:center;gap:8px;margin:4px 0}.mbody label input[type=range]{flex:1}.mbody label span{width:44px;text-align:right;font-weight:800}
+.mbody .law{display:block;padding:8px;background:#ffffff08;border-radius:8px}.mbody .bar{display:flex;align-items:center;gap:8px;margin:5px 0}.mbody .bar span{width:200px}.mbody .bar i{display:block;height:10px;background:#e0443a;border-radius:5px}.mbody .bar em{font-style:normal;font-weight:800}
+.mbody canvas{width:100%;border-radius:10px}.news{padding:5px 0;border-bottom:1px solid #ffffff12}.news small{opacity:.6}.big{border:0;border-radius:10px;background:#3b82f6;color:#fff;font-weight:800;padding:10px 18px;cursor:pointer}
+#toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 14px;border-radius:10px;font-weight:700;z-index:30;display:none}
+#help{position:fixed;right:228px;top:calc(env(safe-area-inset-top) + 64px);font-size:11px;padding:8px 10px;z-index:8;max-width:230px;line-height:1.45;opacity:.9}
+@media (max-width:820px){#right{width:150px}#log{max-height:22vh}#help{display:none}#dem{top:calc(env(safe-area-inset-top) + 100px)}#right{top:calc(env(safe-area-inset-top) + 100px)}.card{width:80px}.card img{width:72px;height:56px}#ticker{display:none}#toolbar{bottom:calc(env(safe-area-inset-bottom) + 140px)}}
+</style></head><body>
+<div id="ld">МЕГАПОЛИС<small>Генерация мира...</small></div>
+<div id="top" class="glass">
+ <div><label>Бюджет</label><span class="v" id="t-money">0</span> <span id="t-net"></span></div>
+ <div><label>Население</label><span class="v" id="t-pop">0</span></div>
+ <div><label>Рейтинг мэра</label><span class="v" id="t-appr">0</span></div>
+ <div><label>Счастье</label><span class="v" id="t-happy">0</span></div>
+ <div><label>Дата</label><span id="t-date"></span></div>
+ <div id="speed"><button data-s="0">||</button><button data-s="1">1x</button><button data-s="2">3x</button><button data-s="3">10x</button></div>
+ <button class="tb" id="mayorBtn">Мэрия</button><button class="tb" id="statBtn">Графики</button><button class="tb" id="newgame">Новый город</button>
+ <div id="ticker"></div>
+</div>
+<div id="dem" class="glass"><div><span><i id="dR"></i></span>R</div><div><span><i id="dC"></i></span>C</div><div><span><i id="dO"></i></span>O</div><div><span><i id="dI"></i></span>I</div></div>
+<div id="right"><canvas id="mini" width="224" height="224" class="glass"></canvas><select id="ovsel"></select><div id="log" class="glass"></div></div>
+<div id="help" class="glass"><b>Управление</b><br>ЛКМ: двигать карту / строить<br>ПКМ (зажать): вращать и наклонять<br>Колесо: масштаб · WASD: движение<br>Q/E поворот · R/F наклон<br>Пробел: пауза · 1/2/3: скорость<br>Клик по зданию или машине: информация<br><br><b>С чего начать:</b> улицы от трассы, зоны R/C/I, ветряк и насосная станция у воды.</div>
+<div id="toolbar" class="glass"><span id="toolname"></span><button id="closeTool">Отмена</button></div>
+<div id="bottom" class="glass"><div id="cats"></div><div id="items"></div></div>
+<div id="info" class="glass"></div><div id="mayor" class="glass"></div><div id="toast"></div>
+<script src="yg.js"></script>
+<script type="module" src="main.js"></script>
+</body></html>
