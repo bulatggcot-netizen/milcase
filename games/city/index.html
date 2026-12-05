@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Город Мечты</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;color:#1d2433}
+canvas{display:block;position:fixed;inset:0}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#7cc8ff,#bfe7ff);z-index:50;font-weight:800;font-size:28px;color:#fff;text-shadow:0 2px 8px #0005}
+#ld small{font-size:14px;font-weight:600;margin-top:10px}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 8px 0;display:flex;gap:6px;flex-wrap:wrap;z-index:5;pointer-events:none}
+.res{background:#fffffff0;border-radius:14px;padding:5px 9px 5px 6px;display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;box-shadow:0 2px 8px #0002;min-width:0}
+.res svg{width:20px;height:20px;flex:none}
+.res small{font-weight:600;color:#5b6475;font-size:11px}
+#lvl{flex:1 1 100%;display:flex;align-items:center;gap:8px}
+#lvl .bar{flex:1;height:10px;background:#ffffffb0;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px #0002}
+#lvl .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb52e,#ff7a2e);width:0;transition:width .4s}
+#lvl b{background:#3b6cff;color:#fff;border-radius:10px;padding:3px 9px;font-size:13px;box-shadow:0 2px 6px #0003}
+#side{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 92px);display:flex;flex-direction:column;gap:8px;z-index:5}
+.sbtn{border:0;border-radius:14px;background:#fff;box-shadow:0 2px 8px #0003;padding:8px 10px;font-weight:800;font-size:12px;color:#1d2433;display:flex;align-items:center;gap:6px;max-width:150px;text-align:left}
+.sbtn svg{width:20px;height:20px;flex:none}
+.sbtn.ad{background:#7a4dff;color:#fff}
+.sbtn.on{background:#2fbf6b;color:#fff}
+#quest{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 92px);background:#fffffff0;border-radius:14px;padding:8px 10px;max-width:58vw;z-index:5;box-shadow:0 2px 8px #0002;font-size:12px}
+#quest b{display:block;font-size:13px;margin-bottom:3px}
+#quest .qb{height:6px;background:#e3e8f2;border-radius:4px;overflow:hidden;margin-top:5px}#quest .qb i{display:block;height:100%;background:#2fbf6b}
+#quest button{margin-top:6px;border:0;border-radius:10px;background:#2fbf6b;color:#fff;font-weight:800;padding:6px 10px;font-size:12px}
+#build{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;overflow-x:auto;z-index:5;background:linear-gradient(transparent,#0003 40%);scrollbar-width:none}
+#build::-webkit-scrollbar{display:none}
+.card{flex:none;width:82px;background:#fff;border-radius:16px;padding:5px;text-align:center;box-shadow:0 2px 8px #0003;position:relative;border:3px solid transparent}
+.card img{width:68px;height:62px;object-fit:contain;display:block;margin:0 auto}
+.card .n{font-size:11px;font-weight:800;line-height:1.1;height:24px;display:flex;align-items:center;justify-content:center}
+.card .c{font-size:12px;font-weight:800;color:#c98a00}
+.card.sel{border-color:#3b6cff;transform:translateY(-4px)}
+.card.poor .c{color:#e0443a}
+.card.lock{filter:grayscale(1);opacity:.6}
+.card.lock .c{color:#5b6475}
+#cancel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 112px);border:0;border-radius:20px;background:#e0443a;color:#fff;font-weight:800;padding:9px 18px;z-index:6;display:none;box-shadow:0 2px 8px #0004}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 158px);background:#1d2433d0;color:#fff;border-radius:12px;padding:7px 12px;font-size:13px;font-weight:700;z-index:6;display:none;text-align:center;max-width:90vw}
+#rot{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 118px);z-index:5}
+#panel,#modal{position:fixed;left:50%;transform:translateX(-50%);background:#fff;border-radius:20px;box-shadow:0 6px 30px #0005;z-index:20;padding:14px;width:min(360px,92vw);display:none}
+#panel{bottom:calc(env(safe-area-inset-bottom) + 12px)}
+#modal{top:50%;transform:translate(-50%,-50%);text-align:center}
+#panel h3,#modal h3{margin:0 0 6px;font-size:18px}
+#panel .st{font-size:13px;color:#3a4253;line-height:1.5;margin-bottom:10px}
+.row{display:flex;gap:8px}
+.btn{flex:1;border:0;border-radius:14px;padding:11px 8px;font-weight:800;font-size:14px;color:#fff;background:#2fbf6b}
+.btn.b{background:#3b6cff}.btn.r{background:#e0443a}.btn.g{background:#8a93a6}.btn.ad{background:#7a4dff}
+.btn:disabled{opacity:.45}
+#modal p{font-size:14px;color:#3a4253;margin:6px 0 12px}
+#modal .big{font-size:30px;font-weight:900;color:#c98a00;margin:4px 0 10px}
+#dim{position:fixed;inset:0;background:#0006;z-index:19;display:none}
+.fl{position:fixed;z-index:4;font-weight:900;font-size:15px;color:#ffd23a;text-shadow:0 1px 0 #7a5200,0 0 6px #0008;pointer-events:none;transition:transform 1.2s ease-out,opacity 1.2s ease-out}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#1d2433e0;color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;z-index:30;display:none;text-align:center}
+</style></head><body>
+<div id="ld">Город Мечты<small>Загрузка...</small></div>
+<div id="top">
+ <div class="res" id="r-money"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc531" stroke="#c98a00" stroke-width="2"/><text x="12" y="16.5" font-size="12" text-anchor="middle" font-weight="900" fill="#8a5a00">$</text></svg><span>0</span><small></small></div>
+ <div class="res" id="r-pop"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="#3b6cff"/><path d="M3.5 21c0-5 4-8 8.5-8s8.5 3 8.5 8z" fill="#3b6cff"/></svg><span>0</span><small></small></div>
+ <div class="res" id="r-happy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd84d" stroke="#e0a800" stroke-width="2"/><circle cx="8.5" cy="10" r="1.5" fill="#5a3b00"/><circle cx="15.5" cy="10" r="1.5" fill="#5a3b00"/><path d="M7.5 14.5q4.5 4 9 0" stroke="#5a3b00" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>0</span></div>
+ <div class="res" id="r-pow"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffb300" stroke="#b37a00" stroke-width="1.5" stroke-linejoin="round"/></svg><span>0</span></div>
+ <div id="lvl"><b>Ур. 1</b><div class="bar"><i></i></div></div>
+</div>
+<div id="quest"></div>
+<div id="side">
+ <button class="sbtn ad" id="boost"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#fff"/><path d="M10 9v6l5-3z" fill="#7a4dff"/></svg><span></span></button>
+</div>
+<button class="sbtn" id="rot"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 3v6h-6" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="build"></div>
+<button id="cancel"></button>
+<div id="hint"></div>
+<div id="panel"></div>
+<div id="dim"></div><div id="modal"></div>
+<div id="toast"></div>
+<script src="yg.js"></script>
+<script type="module" src="game.js"></script>
+</body></html>
