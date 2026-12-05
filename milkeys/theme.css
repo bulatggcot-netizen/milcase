@@ -1,0 +1,100 @@
+/* MILKEYS theme layer (loaded after styles.css). Dark glass + lime / purple accents, rounded corners. */
+:root{--bg:#000000;--p1:#0b0d12;--p2:#111318;--p3:#17181d;--acid:#c9ff00;--acid2:#a8e000;--vio:#8a35f5;--vio2:#b14dff;--txt:#fff;--mut:#93959d;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.08);
+ --r:20px;--r-lg:26px;--glow:0 0 24px rgba(201,255,0,.28);--glass:rgba(20,22,28,.7);--vgrad:linear-gradient(135deg,#8a35f5,#b14dff);--lgrad:linear-gradient(90deg,#3ae000,#d6ff00,#40e000)}
+html,body{background:#000;color:#fff}
+
+/* ---------- rounded corners instead of cut corners ---------- */
+.cut,.cut2{clip-path:none!important;border-radius:20px}
+.btn{clip-path:none!important;border-radius:14px}
+.btn-s{border-radius:12px}
+.pill,.balpill,.ava,.snd,.ib,.burger,.tlab,.tc,.lockb,.tgmain,.chn{border-radius:12px!important;clip-path:none!important}
+.tc,.tlab{border-radius:14px!important}
+.case,.it .in,.it,.pan,.chero,.note,.empty,.kpi,.ch,.reel,.gimg,.mo .box,.odds{border-radius:var(--r-lg)}
+.case{border-radius:22px;overflow:hidden}
+.it,.it .in{border-radius:20px}
+.case,.pan,.note,.empty,.kpi,.ch,.odds{border:1px solid var(--line)}
+.pan,.note,.empty,.kpi,.ch{background:var(--p1)}
+.case:hover,.pan:hover,.it:hover .in,.kpi:hover{box-shadow:0 0 0 1px rgba(201,255,0,.18),0 10px 40px -12px rgba(201,255,0,.22)}
+.case,.pan,.it .in,.kpi{transition:box-shadow .25s,transform .25s}
+
+/* ---------- typography ---------- */
+h1,h2,h3,h4,.shd h2,.fh{font-weight:800}
+.shd h2 span{color:var(--gc,var(--acid))}
+
+/* ---------- buttons ---------- */
+.btn{transition:transform .15s,filter .15s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn-a{background:var(--lgrad);color:#000;font-weight:800;box-shadow:0 0 22px rgba(170,255,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-a:hover{filter:brightness(1.06);box-shadow:0 0 32px rgba(190,255,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-a[disabled],.btn-a:disabled{filter:grayscale(.7) brightness(.6);box-shadow:none}
+.btn-g{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn-g:hover{background:rgba(255,255,255,.08);color:var(--acid);border-color:rgba(201,255,0,.3)}
+.btn-v{background:var(--vgrad);color:#fff;box-shadow:0 0 22px rgba(138,53,245,.35)}
+.btn-v:hover{box-shadow:0 0 32px rgba(177,77,255,.55)}
+
+/* no deposits: hide header top-up buttons (deposit modal text stays) */
+.wallet .btn[data-dep],.wallet .btn.dep-m,.btn[data-dep]{display:none!important}
+
+/* ---------- header / tape ---------- */
+header.nav{background:rgba(0,0,0,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.balpill{background:var(--p2);border:1px solid var(--line)}
+.tlab{background:var(--p2)}
+.tlab.v{color:var(--vio2);border-color:var(--vio2)}
+.tc{background:linear-gradient(135deg,var(--p2),var(--p1));border:1px solid var(--line);border-bottom:2px solid var(--tc,var(--unc))}
+
+/* ---------- background ---------- */
+.grid-bg{opacity:.35}
+.spot{opacity:.55}
+.spot.s1{background:radial-gradient(circle,rgba(138,53,245,.55),transparent 70%)}
+.spot.s2{background:radial-gradient(circle,rgba(201,255,0,.22),transparent 70%)}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
+ background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 72% 12%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1.5px 1.5px at 38% 64%,rgba(201,255,0,.6),transparent 60%),radial-gradient(1px 1px at 86% 48%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 22% 86%,rgba(177,77,255,.7),transparent 60%),radial-gradient(1px 1px at 58% 34%,rgba(255,255,255,.4),transparent 60%),radial-gradient(1.5px 1.5px at 92% 82%,rgba(255,255,255,.45),transparent 60%),radial-gradient(1px 1px at 48% 92%,rgba(255,255,255,.4),transparent 60%);
+ background-size:640px 640px;animation:mkdust 90s linear infinite}
+@keyframes mkdust{to{background-position:0 -640px}}
+
+/* ---------- case page: drop chances ---------- */
+.chn{position:absolute;right:8px;bottom:8px;z-index:3;padding:3px 8px;font:800 11px/1.3 var(--fb);color:#000;background:var(--acid);box-shadow:0 0 12px rgba(201,255,0,.35)}
+.odds{background:var(--p1);padding:6px 14px;display:block}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.orow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow b{text-align:right;color:var(--acid);font-family:var(--fm)}
+.orow.tot{border-bottom:0;font-weight:800}
+.orow.tot b{color:#fff}
+
+/* ---------- case opening roulette ---------- */
+.reel{border-radius:24px;border:1px solid var(--line);background:var(--p1)}
+.rc{border-radius:16px;background:var(--p2);transition:transform .3s,filter .3s,box-shadow .3s}
+.reel-track .rc{filter:brightness(.72)}
+.reel-track .rc.win{filter:brightness(1.15);transform:scale(1.14);box-shadow:0 0 0 2px var(--acid),0 0 40px rgba(201,255,0,.55);z-index:4}
+.reel .needle{width:2px;background:var(--acid);box-shadow:0 0 14px var(--acid)}
+.reel .needle:before,.reel .needle:after{border-width:11px}
+.reel .needle:before{border-top-color:var(--acid);filter:drop-shadow(0 0 6px rgba(201,255,0,.8))}
+.reel .needle:after{border-bottom-color:var(--acid);filter:drop-shadow(0 0 6px rgba(201,255,0,.8))}
+
+/* ---------- modals / win pop ---------- */
+.mo{background:rgba(0,0,0,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.mo .box{border-radius:26px;border:1px solid var(--line);border-top:1px solid rgba(201,255,0,.35);background:linear-gradient(180deg,#111318,#0b0d12)}
+.mo.show .box{animation:mkpop .45s cubic-bezier(.2,1.3,.3,1) both}
+.mo.big .box{border-top-color:var(--wc,var(--acid));box-shadow:0 0 60px -10px color-mix(in srgb,var(--wc,#c9ff00) 55%,transparent)}
+@keyframes mkpop{0%{opacity:0;transform:scale(.82);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+
+/* ---------- mobile: floating glass tab bar ---------- */
+@media(max-width:900px){
+ .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;z-index:120;padding:6px;border-radius:999px;background:rgba(20,22,28,.7);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+ .tabbar a{height:54px;border-radius:999px;color:#93959d;font-weight:800;transition:color .15s,background .15s}
+ .tabbar a.on{color:var(--acid);background:rgba(201,255,0,.09)}
+ .tabbar a.on:before{display:none}
+ .tabbar a:active{transform:scale(.94)}
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ main#view{padding-bottom:16px}
+ .mo .box{border-radius:26px 26px 0 0}
+ #toasts{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+ body:before{animation:none}
+ .mo.show .box{animation:none}
+ .btn:active,.tabbar a:active{transform:none}
+ .reel-track .rc.win{transform:none}
+}
