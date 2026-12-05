@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Обложка MILKEYS 640x360</title>
+<style>body{font-family:system-ui,sans-serif;background:#12101c;color:#eee;padding:30px}canvas{display:block;margin:12px 0;border-radius:8px;max-width:100%}a{display:inline-block;padding:12px 18px;background:#9be22d;color:#111;font-weight:700;border-radius:10px;text-decoration:none}</style>
+</head><body>
+<h1>Обложка Mini App 640×360</h1>
+<div id="st">Загрузка картинки...</div>
+<canvas id="c" width="640" height="360"></canvas>
+<a id="dl" style="display:none">Скачать milkeys-cover-640x360.jpg</a>
+<script>
+(function(){
+var c=document.getElementById('c'),g=c.getContext('2d'),st=document.getElementById('st'),dl=document.getElementById('dl');
+var im=new Image();im.crossOrigin='anonymous';
+im.onload=function(){
+ var W=640,H=360,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;
+ g.fillStyle='#12101c';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+ var gr=g.createLinearGradient(0,H*0.55,0,H);gr.addColorStop(0,'rgba(10,8,20,0)');gr.addColorStop(1,'rgba(10,8,20,0.85)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.font='900 54px system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';
+ g.fillStyle='#c6ff3d';g.fillText('MIL',28,H-26);var mw=g.measureText('MIL').width;g.fillStyle='#ffffff';g.fillText('KEYS',28+mw,H-26);
+ c.toBlob(function(b){dl.href=URL.createObjectURL(b);dl.download='milkeys-cover-640x360.jpg';dl.style.display='inline-block';st.textContent='Готово: '+W+'x'+H+', '+Math.round(b.size/1024)+' КБ'},'image/jpeg',0.92);
+};
+im.onerror=function(){st.textContent='Ошибка: не удалось загрузить картинку'};
+im.src='https://ximik5785-spec.github.io/giftverse/assets/bot-start.jpg?x='+Date.now();
+})();
+</script>
+</body></html>
